@@ -6,7 +6,7 @@
 
 ## 怎么用
 
-1. 把本目录构建出的 `mido.exe` 放到桌面（不要覆盖 `mido-ram-cleaner.exe`）。
+1. 把本目录构建出的 `mido.exe` 放到桌面。系统内存清理帮手只需放在插件目录的 `assets/tools/mido-ram-cleaner.exe`，不要放到桌面。
 2. 保留桌面上的 `dsh-pet` 插件目录（里面要有构建好的 `lib/app.js`、`runtime/` 和米豆动画资源）。本程序默认复用这份插件，不会再复制一套容易不同步的素材包。
 3. 桌面运行时（Electron）默认位于 `%USERPROFILE%\.dsh\electron\electron.exe`。可以在插件目录运行 `npm run ensure:electron` 准备运行时，也可以设置 `DSH_PET_ELECTRON_PATH` 指向已有的 Electron。
 4. 双击 `mido.exe`。桌面上会出现透明窗口里的米豆，可以走动、待机，右键打开设置（含系统内存清理）。

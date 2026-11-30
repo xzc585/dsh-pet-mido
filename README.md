@@ -40,7 +40,7 @@ Windows 可以解压发行 ZIP，双击解包目录中的 **`dsh-pet.exe`**。�
 
 当你随后打开 DeepSeek Harness（desktop 配置）时，**同一只**米豆会自动连上宿主，使用聊天、任务状态和配图等能力，而不会再出现第二只宠物。连不上时，右键或托盘里选「连接 DeepSeek Harness」，设置页「配置」里也有同一张卡。失败会给出中文说明。
 
-`mido.exe` 会复用桌面上已安装的 `dsh-pet` 插件目录（动画和配置都在那里），以及 `%USERPROFILE%\.dsh\electron` 里的桌面运行时。不要用它覆盖 `mido-ram-cleaner.exe`。构建与路径说明见 [tools/mido/README.md](tools/mido/README.md)。
+`mido.exe` 会复用桌面上已安装的 `dsh-pet` 插件目录（动画和配置都在那里），以及 `%USERPROFILE%\.dsh\electron` 里的桌面运行时。系统内存清理帮手放在插件目录的 `assets/tools/mido-ram-cleaner.exe`，不要放到桌面。构建与路径说明见 [tools/mido/README.md](tools/mido/README.md)。
 
 
 ## 插件里的「清理缓存」
