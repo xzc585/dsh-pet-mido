@@ -92,6 +92,13 @@ func assignJob(proc *os.Process) (windows.Handle, error) {
 }
 
 func main() {
+	if handled, updateErr := handleStandaloneUpdate(); handled || updateErr != nil {
+		if updateErr != nil {
+			showError("更新米豆入口失败：\n" + updateErr.Error() + "\n已尝试恢复原来的入口。")
+			os.Exit(1)
+		}
+		return
+	}
 	pluginRoot, err := findPluginRoot()
 	if err != nil {
 		showError("找不到米豆插件目录（需要其中有 lib\\app.js）。\n\n请把 mido.exe 放在桌面，并保留桌面上的 dsh-pet 文件夹；也可以设置环境变量 MIDO_PET_ROOT 指向插件目录。\n\n" + err.Error())

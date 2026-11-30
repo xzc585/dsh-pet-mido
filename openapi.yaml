@@ -2687,6 +2687,46 @@ paths:
               schema:
                 $ref: "#/components/schemas/SystemMemoryStatus"
 
+  /dsh-pet-7340/autostart:
+    get:
+      tags: [Config]
+      operationId: getStandaloneAutostart
+      summary: 查看独立入口是否已设为开机自启
+      responses:
+        "200":
+          description: 当前用户的开机自启状态，不改宠物配置。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutostartStatus"
+    post:
+      tags: [Config]
+      operationId: setStandaloneAutostart
+      summary: 打开或关闭独立入口的开机自启
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled:
+                  type: boolean
+                  description: 是否在当前用户登录时启动桌面上的 mido.exe。
+      responses:
+        "200":
+          description: 写入后的开机自启状态。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutostartStatus"
+        "400":
+          description: 请求体 JSON 或字段无效。
+        "405":
+          description: 方法不被允许。
+
   /dsh-pet-7340/voice/speak:
     post:
       tags: [Voice]
@@ -3552,6 +3592,24 @@ components:
             $ref: "#/components/schemas/FailureResponse"
 
   schemas:
+    AutostartStatus:
+      type: object
+      additionalProperties: false
+      required: [ok, enabled, available, message]
+      properties:
+        ok:
+          type: boolean
+        enabled:
+          type: boolean
+        available:
+          type: boolean
+          description: 是否可以在当前系统设置开机自启（仅 Windows 为 true）。
+        exePath:
+          type: string
+          description: 用来自启的 mido.exe 路径。
+        message:
+          type: string
+          description: 给用户看的说明。
     CacheCleanupConfig:
       type: object
       required: [enabled, intervalSec, thresholdMb, debounceSec]

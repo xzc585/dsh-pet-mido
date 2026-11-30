@@ -22,7 +22,8 @@ try {
   );
   process.exit(3);
 }
-const { app, BrowserWindow, ipcMain, screen, shell, protocol, Tray, Menu, nativeImage, powerMonitor } = electronApi;
+const { app, BrowserWindow, ipcMain, screen, shell, protocol, Tray, Menu, nativeImage, powerMonitor, globalShortcut } =
+  electronApi;
 const path = require('node:path');
 const fsPromises = require('node:fs/promises');
 // 点击穿透兜底通道的纯判定（不依赖 Electron 的 forward 鼠标钩子；见文件头）
@@ -49,6 +50,7 @@ const { createDpi } = require('./main/dpi.js');
 const { createBridge } = require('./main/bridge.js');
 const { createTray } = require('./main/tray.js');
 const { createWindows } = require('./main/windows.js');
+const { createSnooze } = require('./main/snooze.js');
 const { registerIpc } = require('./main/ipc.js');
 const { createDisplaySync } = require('./main/displays.js');
 const { applyAppIdentity, dshHomeDir, resolveUserDataDir } = require('./main/user-data.js');
@@ -71,6 +73,7 @@ applyAppIdentity(app, { appMode: APP_MODE, platform: process.platform });
 
 /** 托盘句柄：exitForDeadHost 可能在 createTray 之前因管道断开被调用，不能直接读后面的 const tray。 */
 let trayRef;
+let snoozeRef;
 
 /** DPI 探测子进程模式：不建窗口，只把主屏 scaleFactor 打到 stdout 就退出（见 probePrimaryScale） */
 const DPI_PROBE = process.env.DSH_PET_DPI_PROBE === '1';
@@ -219,7 +222,26 @@ const petWindows = createWindows({
   shouldReassertTopmost,
   topmostLevel,
   taskbarWatchdogEnabled: taskbarWatchdogEnabledFromEnv(process.env.DSH_PET_TASKBAR_WATCHDOG),
+  isSnoozed: () => snoozeRef && snoozeRef.isHidden(),
+  applySnooze: (win) => {
+    if (snoozeRef) snoozeRef.applyTo(win);
+  },
 });
+const snooze = createSnooze({
+  globalShortcut,
+  getWindows: () => [...petWindows.state.windows.values()],
+  onChange: () => {
+    if (trayRef && typeof trayRef.refresh === 'function') void trayRef.refresh();
+  },
+  log: (error) => {
+    console.error(
+      '[dsh-pet-desktop-helper] snooze hotkey failed:',
+      String(error && error.message ? error.message : error),
+    );
+  },
+});
+snoozeRef = snooze;
+globalThis.__dshPetSnoozeHide = () => snooze.hide();
 /** 托盘：显示开关与退出入口。 */
 const tray = createTray({
   app,
@@ -233,6 +255,7 @@ const tray = createTray({
   petRoute: PET_ROUTE,
   platform: TRAY_PLATFORM,
   helperDir: __dirname,
+  snooze,
 });
 trayRef = tray;
 
@@ -255,6 +278,7 @@ if (process.env.DSH_PET_IN_PROCESS === '1') {
     void tray.refresh();
   };
   globalThis.__dshPetFocusWindows = () => {
+    if (snooze.isHidden()) snooze.show();
     let reachable = tray.exists();
     for (const win of petWindows.state.windows.values()) {
       if (win.isDestroyed()) continue;
@@ -334,6 +358,7 @@ app.whenReady().then(() => {
 // 宿主改 display 时是 SIGTERM/SIGKILL 硬杀，Windows 上拦不到，所以这条只覆盖优雅退出。
 /** 拆托盘：Windows 上进程被硬杀或不走 before-quit 时，必须在退出前调用，否则留下幽灵图标。 */
 function destroyTray() {
+  if (snoozeRef) snoozeRef.dispose();
   if (!trayRef || !trayRef.exists()) return;
   try {
     trayRef.destroy();

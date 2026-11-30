@@ -158,6 +158,13 @@ export const de: Record<Key, string> = {
   trayToggle: 'System-Tray',
   trayToggleHint:
     'Zeigt im Desktop-Modus ein Tray-Symbol (Windows: Infobereich, macOS: Menüleiste). Es listet alle Pets der Konfiguration und schaltet die Anzeige um – auch für Pets, die gerade nicht auf dem Desktop sind und kein Fenster zum Rechtsklicken haben. Ohne Tray lässt sich ein Pet nur über den Browser (Einstellungsseite oder Rechtsklick auf das Web-Pet) zurück auf den Desktop holen. Windows blendet das Symbol ohnehin in die „ausgeblendeten Symbole" aus. Nur Desktop-Modus.',
+  autostartTitle: 'Mido bei der Anmeldung starten',
+  autostartHint:
+    'Startet nur die mido.exe auf dem Desktop und ändert die Anzeigeeinstellung des Haustiers nicht. Wird DeepSeek Harness später geöffnet, verbindet es sich mit derselben Mido und legt kein zweites Infobereichssymbol an. Der Starteintrag des aktuellen Benutzers wird sofort geschrieben; Speichern ist nicht nötig.',
+  autostartToggle: 'Mido-Einstieg bei der Anmeldung starten',
+  autostartToggleHint:
+    'Lässt sich nicht einschalten, wenn mido.exe auf dem Desktop fehlt. Kann jederzeit wieder ausgeschaltet werden.',
+  autostartUnavailable: 'Dieser Computer kann den Mido-Einstieg nicht für den Start bei der Anmeldung festlegen.',
   voiceTitle: 'Sprachausgabe',
   voiceHint:
     'Vier Schalter und eine Stimme: Jede Art von Sprachausgabe hat ihren eigenen Schalter, keiner hängt von einem anderen ab. Standardmäßig alle aus; wird beim „Speichern" in die Benutzerkonfiguration geschrieben (kein sofortiges Schreiben).',

@@ -157,6 +157,13 @@ export const en: Record<Key, string> = {
   trayToggle: 'System tray',
   trayToggleHint:
     'Shows a tray icon (notification area on Windows, menu bar on macOS) once desktop mode is running. It lists every pet in the config and toggles each one between desktop and web/none — including pets that are currently off the desktop and therefore have no window to right-click. With it off, bringing a pet back to the desktop requires opening the browser (the settings page, or right-clicking a web pet there). Windows already folds third-party icons into the "hidden icons" overflow. Desktop mode only.',
+  autostartTitle: 'Start Mido at sign-in',
+  autostartHint:
+    'Starts the desktop mido.exe shortcut, and does not change a pet’s display setting. If DeepSeek Harness opens later, it attaches to the same Mido instead of adding a second tray icon. This writes the current user’s startup entry immediately; you do not need to click Save.',
+  autostartToggle: 'Start the Mido shortcut at sign-in',
+  autostartToggleHint:
+    'It cannot be turned on if mido.exe is missing from the desktop. You can turn it off at any time.',
+  autostartUnavailable: 'This computer cannot set the Mido shortcut to start at sign-in.',
   voiceTitle: 'Voice',
   voiceHint:
     'Four switches plus a voice: each kind of speech has its own switch and none of them depends on another. All off by default; written to the user config on "Save" (never written immediately).',

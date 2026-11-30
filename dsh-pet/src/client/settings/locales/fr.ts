@@ -159,6 +159,13 @@ export const fr: Record<Key, string> = {
   trayToggle: 'Zone de notification',
   trayToggleHint:
     "Affiche une icône dans la zone de notification (barre de menus sur macOS) dès que le mode bureau démarre. Elle liste tous les compagnons de la configuration et permet de basculer chacun entre bureau et web / aucun — y compris ceux qui ne sont pas sur le bureau et n'ont donc aucune fenêtre à cliquer droit. Une fois désactivée, ramener un compagnon sur le bureau exige d'ouvrir le navigateur (la page de configuration, ou un clic droit sur le compagnon web). Windows range déjà ces icônes dans le panneau « icônes masquées ». Mode bureau uniquement.",
+  autostartTitle: 'Démarrer Mido à la connexion',
+  autostartHint:
+    'Lance uniquement le mido.exe du bureau et ne modifie pas le paramètre d’affichage de l’animal. Si DeepSeek Harness s’ouvre ensuite, il se raccorde à la même Mido sans ajouter d’icône de zone de notification. L’entrée de démarrage de l’utilisateur actuel est écrite tout de suite ; inutile de cliquer sur Enregistrer.',
+  autostartToggle: 'Démarrer le raccourci Mido à la connexion',
+  autostartToggleHint:
+    'Impossible à activer si mido.exe est absent du bureau. Vous pouvez le désactiver à tout moment.',
+  autostartUnavailable: 'Cet ordinateur ne peut pas définir le démarrage automatique du raccourci Mido.',
   voiceTitle: 'Synthèse vocale',
   voiceHint:
     "Quatre interrupteurs et une voix : chaque type de parole a son propre interrupteur, aucun ne dépend d'un autre. Tout est désactivé par défaut et écrit dans la configuration utilisateur lors de l'enregistrement (jamais immédiatement).",

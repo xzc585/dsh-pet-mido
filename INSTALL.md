@@ -106,7 +106,7 @@ $env:MIDO_PET_ROOT = (Resolve-Path .\dsh-pet).Path
 2. **插件「清理缓存」**：设置页（或独立模式设置）有「清理缓存」卡，默认开启。默认值：`intervalSec` 1800（30 分钟）、`thresholdMb` 512、`debounceSec` 120。可改这些值，也可以点「立即清理」。它清的是语音缓存、未在播放的动画 blob，以及 uapi / 天气缓存；**不会**清理系统内存，**不会**删除对话记录，也 **不能保证** 整个 DeepSeek Harness 进程占用立刻下降。
 3. **对话配图**：米豆内置 18 张表情图，可在设置中启用对话配图。
 4. **蓝毛小女仆**：默认条目已隐藏。准备好上游动画后，可在设置里把它的显示位置改为「仅桌面」或「两者都显示」。已有自定义显示配置继续生效。
-5. **系统内存清理**：右键米豆 →「打开软件」→ 设置 →「桌宠配置」里的「系统内存清理」（独立模式是右键 →「打开 AI 设置」）。可查看整机占用、开关自动清理、改间隔和阈值，或立刻清一次。插件会自动从插件目录的 `assets/tools/mido-ram-cleaner.exe` 拉起无窗口帮手，不必把它放到桌面，也不必再单独双击。细节见 [tools/mido-ram-cleaner/README.md](tools/mido-ram-cleaner/README.md)。
+5. **系统内存清理**：右键米豆 →「打开软件」→ 设置 →「桌宠配置」里的「系统内存清理」（独立模式是右键 →「打开 AI 设置」）。可查看整机占用、开关自动清理、改间隔和阈值，或立刻清一次；清理成功后桌面上的米豆会播一段已有短动作。同一页还有「开机自启（米豆入口）」，只启动桌面上的 `mido.exe`。右键或托盘「先藏一会儿」可临时把米豆藏起来，用 `Alt+Shift+M` 再唤出，不会改显示位置。插件会自动从插件目录的 `assets/tools/mido-ram-cleaner.exe` 拉起无窗口帮手，不必把它放到桌面，也不必再单独双击。细节见 [tools/mido-ram-cleaner/README.md](tools/mido-ram-cleaner/README.md)。
 
 重新生成米豆动画（可选，需 Python 3、Pillow、numpy、带 libvpx-vp9 的 ffmpeg）：
 

@@ -59,6 +59,7 @@ Object.assign(PetSprite.prototype, {
       if (this.sleeping) tools.push({ label: '起来', action: 'wake', hint: S.SLEEP_HOTKEY_HINT });
       else tools.push({ label: '睡觉', action: 'sleep', hint: S.SLEEP_HOTKEY_HINT });
     }
+    tools.push({ label: '先藏一会儿', action: 'snooze-hide', hint: 'Alt+Shift+M 唤出' });
     // 动作树之后是维护类：显示位置 → 重载配置 → 回到初始位置。
     const tail = [
       // 显示位置（仅网页/仅桌面/两者/都不）：改这只宠物的 display 配置，由宿主重载生效。
@@ -127,6 +128,12 @@ Object.assign(PetSprite.prototype, {
     }
     if (leaf.action === 'open-site') {
       if (window.petBridge) window.petBridge.openDshSite(ORIGIN); // 系统默认浏览器打开（等效 Ctrl+点击链接）
+      return;
+    }
+    if (leaf.action === 'snooze-hide') {
+      if (window.petBridge && typeof window.petBridge.snoozeHide === 'function') {
+        void window.petBridge.snoozeHide();
+      }
       return;
     }
     if (leaf.action === 'dsh-connect' || leaf.action === 'dsh-disconnect') {

@@ -30,6 +30,8 @@ export * from './env-view.ts';
 export * from './bubble-hold.ts';
 export * from './display-hotkey.ts';
 export * from './sleep-hotkey.ts';
+export * from './snooze-hotkey.ts';
+export * from './cleanup-thanks.ts';
 export * from './todo/index.ts';
 export * from './tooltip.ts';
 export * from './voice.ts';

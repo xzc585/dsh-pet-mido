@@ -214,6 +214,11 @@ function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute }) {
   };
   ipcMain.handle('pet:dsh-connect', () => runConnect('__dshPetConnectDsh'));
   ipcMain.handle('pet:dsh-disconnect', () => runConnect('__dshPetDisconnectDsh'));
+  ipcMain.handle('pet:snooze-hide', () => {
+    const hook = globalThis.__dshPetSnoozeHide;
+    if (typeof hook === 'function') hook();
+    return { ok: true };
+  });
 }
 
 module.exports = { registerIpc };

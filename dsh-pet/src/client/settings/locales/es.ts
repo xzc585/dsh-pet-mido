@@ -161,6 +161,13 @@ export const es: Record<Key, string> = {
   trayToggle: 'Bandeja del sistema',
   trayToggleHint:
     'Muestra un icono en la bandeja (área de notificaciones en Windows, barra de menús en macOS) cuando el modo escritorio está activo. Lista todas las mascotas de la configuración y alterna cada una entre escritorio y web/ninguno, incluidas las que ahora no están en el escritorio y no tienen ventana donde hacer clic derecho. Con esto desactivado, para devolver una mascota al escritorio hay que abrir el navegador (la página de configuración o el clic derecho sobre la mascota web). Windows ya oculta los iconos de terceros en «iconos ocultos». Solo afecta al modo escritorio.',
+  autostartTitle: 'Iniciar Mido al iniciar sesión',
+  autostartHint:
+    'Solo inicia el mido.exe del escritorio y no cambia la opción de visualización de la mascota. Si más tarde abres DeepSeek Harness, se conectará a la misma Mido y no añadirá otro icono de bandeja. Se escribe de inmediato en el inicio de sesión del usuario actual; no hace falta pulsar Guardar.',
+  autostartToggle: 'Iniciar el acceso de Mido al iniciar sesión',
+  autostartToggleHint:
+    'No se puede activar si falta mido.exe en el escritorio. Puedes desactivarlo en cualquier momento.',
+  autostartUnavailable: 'Este equipo no puede configurar el inicio automático del acceso de Mido.',
   voiceTitle: 'Voz',
   voiceHint:
     'Cuatro interruptores y una voz: cada tipo de locución tiene su propio interruptor y ninguno depende de otro. Todo desactivado por defecto; se escribe en la configuración del usuario al "Guardar" (nunca al instante).',

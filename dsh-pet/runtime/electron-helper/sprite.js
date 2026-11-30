@@ -169,6 +169,7 @@ class PetSprite {
     window.__dshPetDebug.dragPos = { x: this.pos.x, y: this.pos.y };
     this.reportWindow(fit);
     if (this.memoryBadge) this.layoutMemoryUsage();
+    if (this.statusBadge) this.layoutStandaloneStatus();
     if (this.todoOpen) {
       this.layoutTodoPopup();
       this.syncInputRegions();

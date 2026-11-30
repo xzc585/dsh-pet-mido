@@ -41,6 +41,8 @@ function createWindows({
   shouldReassertTopmost,
   topmostLevel,
   taskbarWatchdogEnabled,
+  isSnoozed,
+  applySnooze,
 }) {
   /** 窗口表：petId -> BrowserWindow */
   const windows = new Map();
@@ -252,11 +254,19 @@ function createWindows({
     win.on('show', () => keepOffTaskbar(win));
     win.once('ready-to-show', () => {
       keepOffTaskbar(win);
+      if (typeof isSnoozed === 'function' && isSnoozed()) {
+        if (typeof applySnooze === 'function') applySnooze(win);
+        return;
+      }
       win.showInactive();
     });
     // 兜底显示：paintWhenInitiallyHidden:false 时可能不产出首帧，ready-to-show 永不触发
     win.webContents.once('did-finish-load', () => {
       setTimeout(() => {
+        if (typeof isSnoozed === 'function' && isSnoozed()) {
+          if (typeof applySnooze === 'function') applySnooze(win);
+          return;
+        }
         if (!win.isDestroyed() && !win.isVisible()) win.showInactive();
       }, 400);
     });

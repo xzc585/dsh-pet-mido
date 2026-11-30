@@ -5,9 +5,17 @@ const SYSTEM_MEMORY_REFRESH_MS = 4000;
 const SYSTEM_MEMORY_TIMEOUT_MS = 5000;
 const MEMORY_USAGE_GAP = 5;
 
+function playCleanupThanks(sprite) {
+  if (!sprite || sprite.sleeping || sprite.frozen || sprite.dragState?.active) return;
+  const names = typeof S.collectAnimationNames === 'function' ? S.collectAnimationNames(sprite.animations) : [];
+  const name = typeof S.pickCleanupThanksAnimation === 'function' ? S.pickCleanupThanksAnimation(names) : undefined;
+  if (name && typeof sprite.playOnce === 'function') sprite.playOnce(name);
+}
+
 function startSystemMemoryPolling() {
   const lifetime = new AbortController();
   let timer;
+  let lastCleanAt;
   window.addEventListener(
     'pagehide',
     () => {
@@ -36,6 +44,13 @@ function startSystemMemoryPolling() {
           status.usedPercent <= 100
         ) {
           usage = status.usedPercent;
+        }
+        if (typeof S.shouldPlayCleanupThanks === 'function') {
+          const decision = S.shouldPlayCleanupThanks({ previousAt: lastCleanAt, lastClean: status?.lastClean });
+          lastCleanAt = decision.at;
+          if (decision.play && !lifetime.signal.aborted) {
+            for (const sprite of sprites) playCleanupThanks(sprite);
+          }
         }
       }
     } catch {

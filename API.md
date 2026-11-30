@@ -153,6 +153,8 @@ dsh-pet 的宿主半侧向 DSH 自己的 Web 服务注册了**一条前缀路由
 | `POST /dsh-pet-7340/system-memory` | 立即清理一次（收缩工作集） |
 | `POST /dsh-pet-7340/system-memory/config` | 写入 `autoClean`、`intervalSec`、`thresholdPercent`、`debounceSec`。可同时更新占用显示 `showUsage` 和完成通知 `notifyOnClean` |
 | `POST /dsh-pet-7340/system-memory/clean-elevated` | 请求管理员权限后做一次完整清理（含待机列表） |
+| `GET /dsh-pet-7340/autostart` | 查看独立入口（mido.exe）是否已设为当前用户开机自启 |
+| `POST /dsh-pet-7340/autostart` | `{ enabled: boolean }`：立刻写入或删除当前用户的开机启动项，不改宠物配置 |
 
 ## state 详解
 

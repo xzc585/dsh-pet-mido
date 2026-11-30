@@ -107,6 +107,8 @@ const scriptGlobals = {
   playClickSound: 'readonly',
   // system-memory.js
   startSystemMemoryPolling: 'readonly',
+  // dsh-status.js
+  startStandaloneStatusHint: 'readonly',
   // events.js
   startLoops: 'readonly',
 };

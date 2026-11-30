@@ -553,4 +553,5 @@ function startLoops() {
   };
   void stateLoop();
   startSystemMemoryPolling();
+  startStandaloneStatusHint();
 }

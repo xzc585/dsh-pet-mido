@@ -3,11 +3,17 @@ import { readFileSync } from 'node:fs';
 import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import {
+  collectAnimationNames,
+  pickCleanupThanksAnimation,
+  shouldPlayCleanupThanks,
+} from '../shared/cleanup-thanks.ts';
 
 const source = () => readFileSync(new URL('../../runtime/electron-helper/system-memory.js', import.meta.url), 'utf8');
 
 function pollingFixture() {
   const readings: Array<number | null> = [];
+  const played: string[] = [];
   const requests: Array<{ url: string; init: RequestInit; complete: (result: Response | Error) => void }> = [];
   const scheduled = new Map<number, { callback: () => void; delay: number }>();
   let nextTimer = 0;
@@ -19,9 +25,23 @@ function pollingFixture() {
       PetSprite: function PetSprite() {},
       loopsStarted: false,
       STATE_URL: '/state',
-      S: { fetchState: async () => null, subscribeVoiceState() {}, subscribeVoiceUtterance() {} },
+      S: {
+        fetchState: async () => null,
+        subscribeVoiceState() {},
+        subscribeVoiceUtterance() {},
+        shouldPlayCleanupThanks,
+        pickCleanupThanksAnimation,
+        collectAnimationNames,
+      },
       BASE: 'dsh-pet-bridge://dsh-pet/dsh-pet-7340',
-      sprites: [{ setMemoryUsage: (value: number | null) => readings.push(value) }],
+      startStandaloneStatusHint() {},
+      sprites: [
+        {
+          setMemoryUsage: (value: number | null) => readings.push(value),
+          animations: { categories: [{ actions: ['摇尾巴'] }] },
+          playOnce: (name: string) => played.push(name),
+        },
+      ],
       window: {
         addEventListener: (name: string, listener: () => void) => {
           assert.equal(name, 'pagehide');
@@ -50,6 +70,7 @@ function pollingFixture() {
     start,
     startLoops,
     readings,
+    played,
     requests,
     scheduled,
     close: () => close?.(),
@@ -188,4 +209,33 @@ test('内存读数优先在头顶，靠屏幕上沿时翻到脚下，隐藏后�
   sprite.setMemoryUsage(null);
   assert.ok(removed);
   assert.equal(recalculations, 2);
+});
+
+test('内存清理完成后才播已有短动作，启动时看到的旧记录不播', async () => {
+  const fixture = pollingFixture();
+  fixture.start();
+  await fixture.respond(
+    Response.json({
+      ...enabled,
+      lastClean: { at: '2026-11-30T16:00:00+08:00' },
+    }),
+  );
+  assert.deepEqual(fixture.played, []);
+  fixture.tick();
+  await fixture.respond(
+    Response.json({
+      ...enabled,
+      lastClean: { at: '2026-11-30T16:01:00+08:00' },
+    }),
+  );
+  assert.deepEqual(fixture.played, ['摇尾巴']);
+  fixture.tick();
+  await fixture.respond(
+    Response.json({
+      ...enabled,
+      lastClean: { at: '2026-11-30T16:01:00+08:00' },
+    }),
+  );
+  assert.deepEqual(fixture.played, ['摇尾巴']);
+  fixture.close();
 });

@@ -10,12 +10,62 @@
 export function globalsScript(): string {
   return `
 function globalCards() {
-  return [globalFlagsCard, voiceCard, fontCard, physicsCard, motionCard, modelCard, memoryCard, systemMemoryCard, cleanupCard, environmentCard, advancedCard];
+  return [globalFlagsCard, autostartCard, voiceCard, fontCard, physicsCard, motionCard, modelCard, memoryCard, systemMemoryCard, cleanupCard, environmentCard, advancedCard];
 }
 
 function setGlobal(key, value) {
   state.globals[key] = value;
 }
+
+function autostartCard() {
+  const status = make('p', { class: 'cardHint', text: '正在读取开机自启设置…' });
+  const box = make('input', { type: 'checkbox', id: 'g-autostart' });
+  let current = { ok: true, enabled: false, available: false };
+  let busy = false;
+
+  function paint() {
+    box.disabled = busy || current.available !== true;
+    box.checked = current.available === true && current.enabled === true;
+    status.textContent = current.available === false
+      ? (current.message || '当前系统不能设置米豆入口的开机自启。')
+      : (current.message || '');
+  }
+
+  async function refresh() {
+    try {
+      current = await callApi('GET', '/autostart');
+    } catch (error) {
+      current = { ok: false, enabled: false, available: false, message: error?.message || '无法读取开机自启设置。' };
+    }
+    paint();
+  }
+
+  async function save(enabled) {
+    if (busy || current.available !== true) return;
+    busy = true;
+    paint();
+    try {
+      current = await callApi('POST', '/autostart', { enabled: enabled });
+    } catch (error) {
+      current = Object.assign({}, current, { ok: false, message: error?.message || '未能保存开机自启。' });
+    }
+    busy = false;
+    paint();
+  }
+
+  box.addEventListener('change', () => { void save(box.checked); });
+  const panel = card(
+    '开机自启（米豆入口）',
+    '只启动桌面上的 mido.exe，不会改宠物自己的显示设置。打开 DeepSeek Harness 后会接到同一只米豆，不会再出一个托盘。设置立刻生效，不必再点保存。',
+    [
+      systemMemoryToggle(box, '开机时启动米豆入口', '找不到桌面上的 mido.exe 时不能打开。可随时再关掉。'),
+      status,
+    ],
+  );
+  void refresh();
+  return panel;
+}
+
 
 function globalFlagsCard() {
   const g = state.globals;

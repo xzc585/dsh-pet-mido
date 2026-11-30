@@ -24,6 +24,7 @@ import { makeGlobalCard, type GlobalFlagKey, type GlobalFlags } from './settings
 import { makeLoadStatus } from './settings/load-status.ts';
 import { makeCleanupCard } from './settings/cleanup-card.ts';
 import { makeSystemMemoryCard } from './settings/system-memory-card.ts';
+import { makeAutostartCard } from './settings/autostart-card.ts';
 import { makeMemoryCard } from './settings/memory-card.ts';
 import { makeModelCard, type ChatFlagKey, type ChatFlagValues, type ModelFieldKey } from './settings/model-card.ts';
 import { makeMobileCard } from './settings/mobile-card.ts';
@@ -85,6 +86,7 @@ export function makePetConfigSection(
   const EnvironmentCard = makeEnvironmentCard(rt);
   const MemoryCard = makeMemoryCard(rt);
   const SystemMemoryCard = makeSystemMemoryCard(rt);
+  const AutostartCard = makeAutostartCard(rt);
   const CleanupCard = makeCleanupCard(rt);
   const VoiceCard = makeVoiceCard(rt, VoicePicker);
   const FontCard = makeFontCard(rt);
@@ -491,6 +493,7 @@ export function makePetConfigSection(
           onRemove: requestRemove,
         }),
         h(GlobalCard, { busy, values: globalFlags, onChange: setGlobalFlag }),
+        h(AutostartCard, { busy }),
         h(VoiceCard, {
           busy,
           enabled: voiceEnabled,

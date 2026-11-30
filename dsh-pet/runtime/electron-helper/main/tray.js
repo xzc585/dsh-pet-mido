@@ -36,6 +36,7 @@ function createTray({
   petRoute,
   platform,
   helperDir,
+  snooze,
 }) {
   const isDesktopDisplay = (display) => display === 'desktop' || display === 'both';
 
@@ -119,6 +120,14 @@ function createTray({
         console.error('[dsh-pet-desktop-helper] tray quit failed:', String(e && e.message ? e.message : e));
       });
     };
+    const snoozeItems = snooze
+      ? [
+          { type: 'separator' },
+          snooze.isHidden()
+            ? { label: snooze.showLabel, accelerator: snooze.accelerator, click: () => snooze.show() }
+            : { label: snooze.hideLabel, click: () => snooze.hide() },
+        ]
+      : [];
     const connectItems = appMode
       ? [
           { type: 'separator' },
@@ -148,6 +157,7 @@ function createTray({
           if (generation === menuGeneration) traySetPetDisplay(pet.id, toggleDisplay(pet.display));
         },
       })),
+      ...snoozeItems,
       ...connectItems,
       ...(canQuit ? [{ type: 'separator' }, { label: '退出', click: quitApp }] : []),
     ]);
@@ -191,11 +201,13 @@ function createTray({
         if (platform.leftClickPopsMenu) tray.on('click', () => tray.popUpContextMenu());
       }
       tray.setToolTip(
-        appMode
-          ? process.env.DSH_PET_DSH_CONNECTED === '1'
-            ? '米豆 · 已连接 DeepSeek Harness'
-            : '米豆 · 独立运行'
-          : '米豆桌面宠物',
+        snooze && snooze.isHidden()
+          ? '米豆已先藏一会儿 · ' + snooze.hint + ' 唤出'
+          : appMode
+            ? process.env.DSH_PET_DSH_CONNECTED === '1'
+              ? '米豆 · 已连接 DeepSeek Harness'
+              : '米豆 · 独立运行'
+            : '米豆桌面宠物',
       );
 
       tray.setContextMenu(menu);

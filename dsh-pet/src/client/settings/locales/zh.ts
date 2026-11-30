@@ -149,6 +149,12 @@ export const zh = {
   trayToggle: '系统托盘',
   trayToggleHint:
     '桌面模式启动后在通知区域（macOS 为菜单栏）常驻一个图标，列出配置里的全部宠物，勾选就能切换显示位置——包括当前不在桌面、没有窗口可右键的那些。关掉之后要把宠物叫回桌面，只能开浏览器用设置页，或在网页端那只宠物身上右键。Windows 本来就会把它折叠进「隐藏的图标」面板。仅影响桌面模式。',
+  autostartTitle: '开机自启（米豆入口）',
+  autostartHint:
+    '只启动桌面上的 mido.exe，不会改宠物自己的显示设置。打开 DeepSeek Harness 后会接到同一只米豆，不会再出一个托盘。这项设置立刻写入当前用户的开机启动项，不必再点页面底的「保存」。',
+  autostartToggle: '开机时启动米豆入口',
+  autostartToggleHint: '找不到入口文件时不能打开。可随时再关掉。',
+  autostartUnavailable: '当前系统不能设置米豆入口的开机自启。',
   voiceTitle: '语音播报',
   voiceHint:
     '桌宠出声的四个开关与音色：每类语音各一个开关，互不从属。默认全关，随「保存」写入用户配置（不做即时写入）。',
