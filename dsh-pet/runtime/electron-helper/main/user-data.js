@@ -73,4 +73,45 @@ function resolveUserDataDir(input) {
   return { dir: input.currentDir, fallback: false, error: fallback.error };
 }
 
-module.exports = { dshHomeDir, isWritableDir, resolveUserDataDir };
+/** 必须与 src/host/storage-paths.ts 的 DESKTOP_APP_NAME 逐字一致。 */
+const DESKTOP_APP_NAME = 'dsh-pet-electron-helper';
+
+/** 独立入口的 userData 目录名（%APPDATA%/dsh-pet），与 DSH Helper 的默认目录分开。 */
+const STANDALONE_USER_DATA_NAME = 'dsh-pet';
+
+const APP_USER_MODEL_IDS = {
+  app: 'com.mido.pet.app',
+  helper: 'com.dsh.pet.helper',
+};
+
+/**
+ * 在 requestSingleInstanceLock 与任何 getPath('userData') 之前定名。
+ *
+ * 独立入口若先加锁再改 userData，锁会落在默认的 %APPDATA%\\Electron，
+ * 第二次启动会再拉起一个 Electron，系统托盘就会出现两枚米豆图标。
+ *
+ * @param {object} app - Electron app。
+ * @param {object} input
+ * @param {boolean} input.appMode - 是否独立应用。
+ * @param {string} [input.platform] - 默认 process.platform。
+ */
+function applyAppIdentity(app, input) {
+  const platform = input.platform || process.platform;
+  app.setName(DESKTOP_APP_NAME);
+  if (platform === 'win32' && typeof app.setAppUserModelId === 'function') {
+    app.setAppUserModelId(input.appMode ? APP_USER_MODEL_IDS.app : APP_USER_MODEL_IDS.helper);
+  }
+  if (input.appMode) {
+    app.setPath('userData', path.join(app.getPath('appData'), STANDALONE_USER_DATA_NAME));
+  }
+}
+
+module.exports = {
+  DESKTOP_APP_NAME,
+  STANDALONE_USER_DATA_NAME,
+  APP_USER_MODEL_IDS,
+  dshHomeDir,
+  isWritableDir,
+  resolveUserDataDir,
+  applyAppIdentity,
+};

@@ -37,6 +37,10 @@ interface WebContentsLike {
 interface ElectronApp {
   whenReady(): Promise<void>;
   requestSingleInstanceLock(): boolean;
+  setName(name: string): void;
+  setAppUserModelId?(id: string): void;
+  setPath(name: string, path: string): void;
+  getPath(name: string): string;
   exit(code?: number): void;
   on(event: 'web-contents-created', listener: (event: unknown, contents: WebContentsLike) => void): void;
   on(event: 'second-instance', listener: () => void): void;
@@ -52,10 +56,15 @@ const { app, session, shell } = createRequire(import.meta.url)('electron') as {
 const here = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(here, '..');
 const helperMain = join(packageRoot, 'runtime', 'electron-helper', 'main.js');
+const { applyAppIdentity } = createRequire(import.meta.url)(
+  join(packageRoot, 'runtime', 'electron-helper', 'main', 'user-data.js'),
+) as { applyAppIdentity(app: ElectronApp, input: { appMode: boolean; platform?: string }): void };
 
 const log = (message: string): void => console.log(`[dsh-pet-app] ${message}`);
 
-/** 单实例：第二次双击直接退出（共用 userData 的 Chromium profile 会互踢） */
+// 必须先定名并固定 userData，再申请单实例锁。若锁落在默认的 %APPDATA%\Electron，
+// Helper 随后把 userData 改到 dsh-pet 后，第二次双击会再拉起一个带托盘的进程。
+applyAppIdentity(app, { appMode: true, platform: process.platform });
 const locked = app.requestSingleInstanceLock();
 if (!locked) {
   app.exit(0);

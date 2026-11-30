@@ -160,6 +160,11 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
 
   const startHelper = (): void => {
     if (inProcessHost) return; // 应用模式：不探测、不下载 Electron
+    // 独立入口已经有自己的托盘与窗口：再拉一只 Helper 就会出现两枚托盘。
+    if (deps.hasLiveStandalone()) {
+      log.info('[dsh-pet] 米豆独立入口已在运行，跳过拉起桌面 Helper，避免出现第二只托盘');
+      return;
+    }
     if (helper || electronEnsure || disposed) return;
     if (!getHasDesktopPet() && !(desktopModeEverActive && getTrayOn())) {
       // 诊断日志（issue #168）：这条短路不打日志，就是「桌面模式凭空消失：无进程、无目录、无提示」

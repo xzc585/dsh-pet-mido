@@ -25,6 +25,7 @@ import {
   shouldCircuitBreak,
   shouldFallbackToNoSandbox,
 } from './restart.ts';
+import { requestHelperQuit, waitForPidExitSync, WINDOWS_GRACEFUL_STOP_MS } from './quit.ts';
 
 /** 日志里的运行时身份：` · electron=<路径> (<版本>)`；版本读不到时只留路径。 */
 function electronIdentity(electronExe: string): string {
@@ -287,6 +288,18 @@ export class HelperProcess {
     this.logger.debug?.(`dsh-pet desktop helper stopping (${reason})`);
     const child = this.child;
     if (!child) return;
+    // Windows 的 kill() 是 TerminateProcess：before-quit 来不及拆托盘，通知区会留下幽灵图标。
+    // 先写退出文件并短暂等待自愿退出；超时再强制结束。
+    if (child.pid) requestHelperQuit(dshHomeDir(), child.pid);
+    if (
+      process.platform === 'win32' &&
+      child.pid &&
+      child.exitCode === null &&
+      child.signalCode === null &&
+      waitForPidExitSync(child.pid, WINDOWS_GRACEFUL_STOP_MS)
+    ) {
+      return;
+    }
     child.kill();
   }
 

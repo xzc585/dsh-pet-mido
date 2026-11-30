@@ -14,7 +14,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { dshHomeDir, isWritableDir, resolveUserDataDir } = require('../../runtime/electron-helper/main/user-data.js');
+const {
+  dshHomeDir,
+  isWritableDir,
+  resolveUserDataDir,
+  applyAppIdentity,
+  DESKTOP_APP_NAME,
+  STANDALONE_USER_DATA_NAME,
+  APP_USER_MODEL_IDS,
+} = require('../../runtime/electron-helper/main/user-data.js');
 
 /** 假 fs：只有列在 Set 里的目录可写，其余写入抛 EACCES。 */
 function fakeFs(writableDirs) {
@@ -82,5 +90,46 @@ describe('resolveUserDataDir —— 回退决策', () => {
     assert.equal(out.dir, currentDir);
     assert.equal(out.fallback, false);
     assert.ok(out.error instanceof Error, '应带回原始错误供日志输出');
+  });
+});
+
+describe('applyAppIdentity —— 单实例锁之前必须定名', () => {
+  function fakeApp() {
+    const calls = [];
+    return {
+      calls,
+      setName: (name) => calls.push(['setName', name]),
+      setAppUserModelId: (id) => calls.push(['setAppUserModelId', id]),
+      setPath: (name, dir) => calls.push(['setPath', name, dir]),
+      getPath: (name) => (name === 'appData' ? join('appdata') : 'other'),
+    };
+  }
+
+  test('独立应用：定名、改 userData、Windows 上用独立 AppUserModelId', () => {
+    const app = fakeApp();
+    applyAppIdentity(app, { appMode: true, platform: 'win32' });
+    assert.deepEqual(app.calls, [
+      ['setName', DESKTOP_APP_NAME],
+      ['setAppUserModelId', APP_USER_MODEL_IDS.app],
+      ['setPath', 'userData', join('appdata', STANDALONE_USER_DATA_NAME)],
+    ]);
+  });
+
+  test('DSH Helper：不改 userData，Windows 上用 helper AppUserModelId', () => {
+    const app = fakeApp();
+    applyAppIdentity(app, { appMode: false, platform: 'win32' });
+    assert.deepEqual(app.calls, [
+      ['setName', DESKTOP_APP_NAME],
+      ['setAppUserModelId', APP_USER_MODEL_IDS.helper],
+    ]);
+  });
+
+  test('非 Windows 不定 AppUserModelId', () => {
+    const app = fakeApp();
+    applyAppIdentity(app, { appMode: true, platform: 'linux' });
+    assert.deepEqual(app.calls, [
+      ['setName', DESKTOP_APP_NAME],
+      ['setPath', 'userData', join('appdata', STANDALONE_USER_DATA_NAME)],
+    ]);
   });
 });

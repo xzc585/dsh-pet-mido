@@ -51,7 +51,8 @@ const { createTray } = require('./main/tray.js');
 const { createWindows } = require('./main/windows.js');
 const { registerIpc } = require('./main/ipc.js');
 const { createDisplaySync } = require('./main/displays.js');
-const { dshHomeDir, resolveUserDataDir } = require('./main/user-data.js');
+const { applyAppIdentity, dshHomeDir, resolveUserDataDir } = require('./main/user-data.js');
+const { watchHelperQuit } = require('./main/helper-quit.js');
 
 /** Linux 指针提供者：仅在 Linux 创建；查询失败时 get() 返回 null（调用方回退 Electron 原生 API） */
 const linuxPointer = process.platform === 'linux' ? createLinuxPointer() : null;
@@ -59,23 +60,17 @@ const linuxPointer = process.platform === 'linux' ? createLinuxPointer() : null;
 // 允许无用户手势直接播放（余额动画等）
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-// 显式定名：Helper 被 `electron.exe <main.js>` 直接拉起时取不到 app 名，会回落成 "Electron"，
-// userData 便落到 %APPDATA%\Electron 这个公共目录，DPI 缓存与 Chromium profile 会和别人混在一起。
-// 必须赶在任何 getPath('userData') 之前设；名字必须与 src/host/storage-paths.ts 的 DESKTOP_APP_NAME
-// 逐字一致（测试直接读本文件比对，改名不同步就红）。
+// 显式定名必须赶在任何 getPath('userData') 之前（见 applyAppIdentity）。
 // 应用模式（本文件被 src/app/main.ts 同进程 require）：双击启动的用户没有终端，托盘必须有「退出」；
 // 手动 start-desktop 流同理，BRIDGE 模式则由宿主决定能否退（见 startTray 的 quitApp）。
 const APP_MODE = process.env.DSH_PET_APP_MODE === '1';
 // 只供同进程应用自己的请求使用，绝不出现在渲染端地址或日志里。
 const APP_TOKEN = APP_MODE ? process.env.DSH_PET_APP_TOKEN : undefined;
-app.setName('dsh-pet-electron-helper');
-// Windows 任务栏分组：不设 AppUserModelID 时窗口归到 electron.exe 名下，任务栏按钮意外出现就显示
-// Electron 默认图标。必须在 ready 之前调用；独立应用与 DSH 内 helper 用不同 ID，避免被合成一组。
-if (process.platform === 'win32') {
-  app.setAppUserModelId(APP_MODE ? 'com.mido.pet.app' : 'com.dsh.pet.helper');
-}
-// 应用模式只改数据目录、不改应用名：共用同一个 userData 时两个 Chromium 进程会抢同一份 profile 互踢。
-if (APP_MODE) app.setPath('userData', path.join(app.getPath('appData'), 'dsh-pet'));
+// 独立入口会在 requestSingleInstanceLock 之前先调用一次；这里再设一次保持双进程 Helper 与同进程路径一致。
+applyAppIdentity(app, { appMode: APP_MODE, platform: process.platform });
+
+/** 托盘句柄：exitForDeadHost 可能在 createTray 之前因管道断开被调用，不能直接读后面的 const tray。 */
+let trayRef;
 
 /** DPI 探测子进程模式：不建窗口，只把主屏 scaleFactor 打到 stdout 就退出（见 probePrimaryScale） */
 const DPI_PROBE = process.env.DSH_PET_DPI_PROBE === '1';
@@ -91,6 +86,8 @@ let hostGone = false;
 function exitForDeadHost() {
   if (hostGone) return;
   hostGone = true;
+  // app.exit() 不会触发 before-quit；必须先拆托盘，否则 Windows 通知区会留下幽灵图标。
+  destroyTray();
   app.exit(0); // 宿主消失是"环境要求我退"，不是自身崩溃，退出码 0
 }
 
@@ -237,6 +234,7 @@ const tray = createTray({
   platform: TRAY_PLATFORM,
   helperDir: __dirname,
 });
+trayRef = tray;
 
 /**
  * 应用模式的重建钩子：同进程里没有「重启 helper 进程」这条路，宿主改完显示位置会调它——
@@ -334,14 +332,28 @@ app.whenReady().then(() => {
 
 // 退出时销毁托盘图标：不销毁会在 Windows 通知区留下「幽灵图标」（鼠标划过才消失）。
 // 宿主改 display 时是 SIGTERM/SIGKILL 硬杀，Windows 上拦不到，所以这条只覆盖优雅退出。
-app.on('before-quit', () => {
-  petWindows.stopTaskbarWatchdog();
-  if (!tray.exists()) return;
+/** 拆托盘：Windows 上进程被硬杀或不走 before-quit 时，必须在退出前调用，否则留下幽灵图标。 */
+function destroyTray() {
+  if (!trayRef || !trayRef.exists()) return;
   try {
-    tray.destroy();
+    trayRef.destroy();
   } catch (e) {
     console.error('[dsh-pet-desktop-helper] tray destroy failed:', String(e && e.message ? e.message : e));
   }
+}
+
+let stopQuitWatch;
+if (!DPI_PROBE) {
+  stopQuitWatch = watchHelperQuit(dshHomeDir(), process.pid, () => {
+    destroyTray();
+    app.quit();
+  });
+}
+
+app.on('before-quit', () => {
+  if (typeof stopQuitWatch === 'function') stopQuitWatch();
+  petWindows.stopTaskbarWatchdog();
+  destroyTray();
 });
 
 app.on('window-all-closed', () => {

@@ -14,18 +14,18 @@ import (
 )
 
 const (
-	mbOK          = 0x00000000
-	mbIconError   = 0x00000010
-	mbIconWarning = 0x00000030
+	mbOK           = 0x00000000
+	mbIconError    = 0x00000010
+	mbIconWarning  = 0x00000030
 	jobKillOnClose = 0x2000
 )
 
 var (
-	modUser32          = windows.NewLazySystemDLL("user32.dll")
-	procMessageBoxW    = modUser32.NewProc("MessageBoxW")
-	modKernel32        = windows.NewLazySystemDLL("kernel32.dll")
-	procCreateJobObjectW = modKernel32.NewProc("CreateJobObjectW")
-	procSetInformationJobObject = modKernel32.NewProc("SetInformationJobObject")
+	modUser32                    = windows.NewLazySystemDLL("user32.dll")
+	procMessageBoxW              = modUser32.NewProc("MessageBoxW")
+	modKernel32                  = windows.NewLazySystemDLL("kernel32.dll")
+	procCreateJobObjectW         = modKernel32.NewProc("CreateJobObjectW")
+	procSetInformationJobObject  = modKernel32.NewProc("SetInformationJobObject")
 	procAssignProcessToJobObject = modKernel32.NewProc("AssignProcessToJobObject")
 )
 
@@ -102,6 +102,15 @@ func main() {
 		showError("找不到桌面运行时（Electron）。\n\n请先打开一次 DeepSeek Harness（desktop 配置）：已安装的米豆插件会自动准备运行时（通常在 %USERPROFILE%\\.dsh\\electron）。也可以设置环境变量 DSH_PET_ELECTRON_PATH 指向 electron.exe。\n\n" + err.Error())
 		os.Exit(1)
 	}
+	release, already, claimErr := claimMidoInstance()
+	if already {
+		// 已有实例在跑：不弹窗，也不再拉起第二个 Electron（否则会再挂一枚托盘）。
+		return
+	}
+	if claimErr == nil {
+		defer release()
+	}
+
 	appJS := filepath.Join(pluginRoot, "lib", "app.js")
 	cmd := exec.Command(electron, appJS)
 	cmd.Dir = pluginRoot

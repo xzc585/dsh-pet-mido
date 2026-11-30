@@ -3,7 +3,7 @@
  * 必须与真实写入方（index.ts 的 userRoot、helper-process.ts 的 Electron 落地目录、
  * main.js 的 app.setName、@electron/get 的 env-paths cacheRoot）逐平台一致。
  *
- * 其中 DESKTOP_APP_NAME 直接读 runtime/electron-helper/main.js 校验——两边改名不同步时
+ * 其中 DESKTOP_APP_NAME 直接读 runtime/electron-helper/main/user-data.js 校验——两边改名不同步时
  * 设置页会显示一个永远不存在的目录，这里必须红。
  *
  * 跑法：node --experimental-strip-types --test src/host/storage-paths.test.ts
@@ -131,10 +131,15 @@ describe('profileNameFrom —— 卸载命令里的 profile 名', () => {
 });
 
 describe('DESKTOP_APP_NAME —— 与桌面端实际应用名防漂移', () => {
-  test('与 runtime/electron-helper/main.js 的 app.setName 一致', () => {
-    const src = readFileSync(new URL('../../runtime/electron-helper/main.js', import.meta.url), 'utf8');
-    const m = /app\.setName\(\s*['"]([^'"]+)['"]\s*\)/.exec(src);
-    assert.ok(m, 'main.js 里没有找到 app.setName');
+  test('与 runtime/electron-helper/main/user-data.js 的应用名一致', () => {
+    const src = readFileSync(new URL('../../runtime/electron-helper/main/user-data.js', import.meta.url), 'utf8');
+    const m = /const DESKTOP_APP_NAME =\s*['"]([^'"]+)['"]/.exec(src);
+    assert.ok(m, 'user-data.js 里没有找到 DESKTOP_APP_NAME');
     assert.equal(m[1], DESKTOP_APP_NAME);
+  });
+
+  test('Helper 入口通过 applyAppIdentity 定名', () => {
+    const src = readFileSync(new URL('../../runtime/electron-helper/main.js', import.meta.url), 'utf8');
+    assert.ok(src.includes('applyAppIdentity(app, { appMode: APP_MODE'), 'main.js 必须调用 applyAppIdentity');
   });
 });
