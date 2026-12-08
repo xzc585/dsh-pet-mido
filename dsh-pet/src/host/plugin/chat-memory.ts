@@ -291,6 +291,26 @@ export function createChatMemory(deps: ChatMemoryInput) {
       preferred: configuredModel(found.conf, 'whisperModel'),
     });
     if (!result.ok) {
+      // 用户从「配图」菜单点名了一张图：模型挂了也要把图弹出来，否则菜单像摆设（选项无效果）。
+      // 自动抽图 / 纯文本仍不写叶子——那不是显式意图，静默跳过避免假文案刷屏。
+      if (forced) {
+        const fallbackText = '……';
+        log.warn(
+          '[dsh-pet] 碎碎念生成失败但仍展示点名配图 pet=' +
+            petId +
+            ' image=' +
+            forced.name +
+            ' reason=' +
+            result.reason +
+            (result.message ? ' ' + result.message : ''),
+        );
+        state.writePet(petId, 'say', {
+          text: fallbackText,
+          image: forced.name,
+          ...(target ? { voiceTo: target } : {}),
+        });
+        return { ok: true, text: fallbackText, image: forced.name };
+      }
       // 失败不写 S：静默跳过 + warn，不伪造文案、不弹错误气泡
       log.warn(
         '[dsh-pet] 碎碎念生成失败 pet=' +

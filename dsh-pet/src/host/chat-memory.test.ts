@@ -184,6 +184,33 @@ describe('createChatMemory —— 指定配图的碎碎念', () => {
     }
   });
 
+  test('点名配图但模型失败：仍弹出点名的图（配图菜单不得像摆设）', async () => {
+    const ws = poolWorkspace();
+    const writes: string[] = [];
+    const records: Array<{ petId: string; leaf: string; data: Record<string, unknown> }> = [];
+    const failingCtx = {
+      agentDefaultModel: { currentSelection: () => ({ provider: 'test', model: 'test-model' }) },
+      llm: {
+        stream: async function* () {
+          throw new Error('Unsupported parameter: temperature');
+        },
+      },
+    };
+    try {
+      const r = await createMemory('不该用到', ws, ws.memeDir, { writes, records }, undefined, failingCtx).publishWhisper(
+        'main',
+        '可爱',
+      );
+      assert.equal(r.ok, true, '点名配图即使生成失败也要 ok（带图气泡）');
+      assert.equal(r.ok === true ? r.image : '', '可爱');
+      assert.deepEqual(writes, ['main.say']);
+      assert.equal(records[0]?.data.image, '可爱');
+      assert.equal(typeof records[0]?.data.text, 'string');
+    } finally {
+      rmSync(ws.dir, { recursive: true, force: true });
+    }
+  });
+
   test('点名不存在的图：unknown-image，且不写气泡', async () => {
     const ws = poolWorkspace();
     const writes: string[] = [];

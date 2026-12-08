@@ -84,6 +84,7 @@
     ]
   },
   "animationWeights": { "idle": 60, "turn": 8, "move": 12 },
+  "whisperImageEnabled": true,
   "chatImageEnabled": true,
   "memes": {
     "问好": "坐着抬头笑着打招呼，适合问候、打招呼、开场",

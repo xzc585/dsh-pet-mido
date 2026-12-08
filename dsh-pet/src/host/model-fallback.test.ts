@@ -167,6 +167,7 @@ describe('调用形状 —— 调用身份与真实失败原因', () => {
     await generateChat({ ctx, system: '人设', history: [], userText: '在吗', pool: [], preferred: undefined });
     assert.equal(options.length, 1);
     assert.equal(options[0].sessionId, PET_CALL_IDENTITY);
+    assert.equal('temperature' in options[0], false, '不得传 temperature（Codex 等会拒）');
   });
 
   test('碎碎念调用带同一身份，回落两次也不换值', async () => {
@@ -177,6 +178,7 @@ describe('调用形状 —— 调用身份与真实失败原因', () => {
       [PET_CALL_IDENTITY, PET_CALL_IDENTITY],
       '回落两次也必须用同一个身份',
     );
+    assert.ok(options.every((o) => !('temperature' in o)), '碎碎念不得传 temperature');
   });
 
   test('流以 error 终止且无正文 → 报终止块里的真实原因', async () => {
