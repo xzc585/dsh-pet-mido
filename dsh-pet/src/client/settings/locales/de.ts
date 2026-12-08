@@ -62,6 +62,13 @@ export const de: Record<Key, string> = {
   sizePercentLabel: 'Max. Bildschirmbreite (%)',
   sizePercentHint:
     'Wie viel der Bildschirmbreite der Pet höchstens einnimmt: 100 = nie breiter als ein Bildschirm (bei breiten Fenstern identisch mit px); 30–40 macht ihn auf dem Handy deutlich kleiner, ohne den Desktop zu verändern. Wird beim Laden einmal berechnet; nach Größenänderung neu laden.',
+  ageLabel: 'Alter / Größe',
+  ageHint:
+    'Schieberegler fürs Alter (1–8 Jahre): jünger wirkt wie Welpe, älter wie großer Hund. Nur Anzeigeskala — Animationen und Basisgröße (px) bleiben. Mit Speichern übernehmen.',
+  ageValue: '{n} J.',
+  agePuppy: 'Welpe',
+  ageAdult: 'Großer Hund',
+  ageEffective: 'Etwa {n} px auf dem Bildschirm',
   nameLabel: 'Name',
   nameHint:
     'Anzeigename: erscheint beim Hovern über dem Pet und fließt in die KI-Persona ein („Dein Name ist X"). Doppelt erlaubt; leer = es gilt die Pet-ID.',

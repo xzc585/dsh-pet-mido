@@ -6,7 +6,7 @@
  * @module dsh-pet/src/host/config/merge
  */
 import { CORNER_SET, GLOBAL_DEFAULT_KEYS, isValidPetId, PET_DISPLAY_SET, warnOnce } from './constants.ts';
-import { isValidSizePercent, SIZE_PERCENT_DEFAULT, SIZE_PERCENT_MIN } from '../../shared/pet-size.ts';
+import { isValidAgeYears, isValidSizePercent, AGE_YEARS_DEFAULT, AGE_YEARS_MAX, AGE_YEARS_MIN, SIZE_PERCENT_DEFAULT, SIZE_PERCENT_MIN } from '../../shared/pet-size.ts';
 import { topFieldValid } from './validate.ts';
 
 /**
@@ -95,6 +95,19 @@ function petNumber(own: unknown, def: unknown, min: number, label: string, field
   return Number(def);
 }
 
+
+/** 实例级 ageYears：写了合法整数才落键；缺省与越界都不落键，渲染侧按默认 3 处理。 */
+function petAgeYearsField(own: unknown, def: unknown, label: string, id: string): { ageYears?: number } {
+  const value = own ?? def;
+  if (value === undefined || value === null) return {};
+  if (isValidAgeYears(value)) return { ageYears: value };
+  warnOnce(
+    `${label}:ageYears:${id}`,
+    `宠物「${id}」的 ageYears 非法（应为 ${AGE_YEARS_MIN}–${AGE_YEARS_MAX} 的整数），已忽略（按默认 ${AGE_YEARS_DEFAULT} 处理）`,
+  );
+  return {};
+}
+
 /** 实例级 sizePercent：写了合法值才落键；缺省与越界都不落键，渲染侧按默认值处理。
  *  不补默认值——补了会让「没动过」在保存时变成显式值，配置文件凭空长大，且没有用户层时形状不一致。 */
 function petSizePercentField(own: unknown, def: unknown, label: string, id: string): { sizePercent?: number } {
@@ -161,6 +174,7 @@ function mergePet(
     name,
     size: petNumber(p.size, base.size, 1, label, 'size', id),
     ...petSizePercentField(p.sizePercent, base.sizePercent, label, id),
+    ...petAgeYearsField(p.ageYears, base.ageYears, label, id),
     balanceEnabled: petBool(p.balanceEnabled, base.balanceEnabled, label, 'balanceEnabled', id),
     whisperEnabled: petBool(p.whisperEnabled, base.whisperEnabled, label, 'whisperEnabled', id),
     workStatusEnabled: petBool(p.workStatusEnabled, base.workStatusEnabled, label, 'workStatusEnabled', id),

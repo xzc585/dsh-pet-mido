@@ -6,7 +6,18 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isValidSizePercent, resolvePetSizePx, SIZE_PERCENT_MIN } from './pet-size.ts';
+import {
+  AGE_YEARS_DEFAULT,
+  AGE_YEARS_MAX,
+  AGE_YEARS_MIN,
+  ageSizeFactor,
+  effectivePetSizePx,
+  isValidAgeYears,
+  isValidSizePercent,
+  normalizeAgeYears,
+  resolvePetSizePx,
+  SIZE_PERCENT_MIN,
+} from './pet-size.ts';
 
 describe('isValidSizePercent —— 不小于 1 的有限数（不设上限）', () => {
   test('合法：包含超过 100 的值', () => {
@@ -55,5 +66,47 @@ describe('resolvePetSizePx —— 百分比按人物本体换算成画框宽度'
 
   test('平板竖屏：15% 人物 → 画框 307.2（本体 115.2 = 768 的 15%）', () => {
     assert.equal(resolvePetSizePx(462, 15, 768), 307.2);
+  });
+});
+
+
+describe('isValidAgeYears —— 1–8 整数', () => {
+  test('合法边界与中间值', () => {
+    for (const value of [AGE_YEARS_MIN, 3, 5, AGE_YEARS_MAX]) {
+      assert.equal(isValidAgeYears(value), true, `${value} 应合法`);
+    }
+  });
+
+  test('非整数 / 越界 / 非数字都不合法', () => {
+    for (const value of [0, 9, 1.5, 3.2, Number.NaN, '3', null, undefined, true]) {
+      assert.equal(isValidAgeYears(value), false, `${String(value)} 应非法`);
+    }
+  });
+});
+
+describe('normalizeAgeYears / ageSizeFactor —— 锚点与分段线性', () => {
+  test('缺省与非法 → 默认 3 岁', () => {
+    assert.equal(normalizeAgeYears(undefined), AGE_YEARS_DEFAULT);
+    assert.equal(normalizeAgeYears(0), AGE_YEARS_DEFAULT);
+    assert.equal(normalizeAgeYears('3'), AGE_YEARS_DEFAULT);
+  });
+
+  test('锚点倍率：1→0.55、3→1、8→1.25', () => {
+    assert.equal(ageSizeFactor(1), 0.55);
+    assert.equal(ageSizeFactor(3), 1);
+    assert.equal(ageSizeFactor(8), 1.25);
+  });
+
+  test('1→3 与 3→8 两段线性', () => {
+    assert.equal(ageSizeFactor(2), 0.55 + 0.225);
+    assert.equal(ageSizeFactor(5.5), 1); // 非法非整数 → 默认 3
+    assert.equal(ageSizeFactor(5), 1 + (2 / 5) * 0.25);
+    assert.equal(ageSizeFactor(6), 1 + (3 / 5) * 0.25);
+  });
+
+  test('effectivePetSizePx 不改写基准，只乘倍率', () => {
+    assert.equal(effectivePetSizePx(462, undefined), 462);
+    assert.equal(effectivePetSizePx(462, 1), 462 * 0.55);
+    assert.equal(effectivePetSizePx(400, 8), 500);
   });
 });

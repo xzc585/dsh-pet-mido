@@ -8,7 +8,15 @@
 import type { ChangeEvent } from 'react';
 import type { Corner, Pet, PetDisplay } from '../../shared/types.ts';
 import { PET_DISPLAYS } from '../../shared/config.ts';
-import { SIZE_PERCENT_DEFAULT, SIZE_PERCENT_MIN } from '../../shared/pet-size.ts';
+import {
+  AGE_YEARS_DEFAULT,
+  AGE_YEARS_MAX,
+  AGE_YEARS_MIN,
+  effectivePetSizePx,
+  normalizeAgeYears,
+  SIZE_PERCENT_DEFAULT,
+  SIZE_PERCENT_MIN,
+} from '../../shared/pet-size.ts';
 import type { SettingsRuntime } from './runtime.ts';
 import { INPUT_CLASS, makeUiKit, numberInputProps } from './ui.ts';
 import { makeSelect } from './panel/select.ts';
@@ -200,3 +208,68 @@ export function makePetPositionFields(rt: SettingsRuntime) {
     });
   };
 }
+
+/**
+ * 造「年龄 / 体型」进度条：1–8 岁拖动改显示倍率，不改写基准 size。
+ *
+ * @param rt - 注入的 react 能力与翻译。
+ * @returns 年龄字段组件。
+ */
+export function makePetAgeField(rt: SettingsRuntime) {
+  const { h, t } = rt;
+  const { field } = makeUiKit({ h, t });
+
+  return function PetAgeField(props: PetFieldsProps) {
+    const { pet, busy, onChange } = props;
+    const age = normalizeAgeYears(pet.ageYears);
+    const shown = Math.round(effectivePetSizePx(pet.size, age));
+    return field(
+      t('ageLabel'),
+      h('div', {
+        className: 'dsh-pet-cfg__age',
+        children: [
+          h('div', {
+            key: 'row',
+            className: 'dsh-pet-cfg__ageRow',
+            children: [
+              h('input', {
+                key: 'range',
+                className: 'dsh-pet-cfg__range',
+                type: 'range',
+                min: String(AGE_YEARS_MIN),
+                max: String(AGE_YEARS_MAX),
+                step: '1',
+                value: String(age),
+                disabled: busy,
+                'aria-label': t('ageLabel'),
+                onChange: (e: ChangeEvent<HTMLInputElement>) => {
+                  const next = Number(e.target.value);
+                  onChange({ ageYears: normalizeAgeYears(next) });
+                },
+              }),
+              h('span', {
+                key: 'val',
+                className: 'dsh-pet-cfg__ageVal',
+                children: t('ageValue').replace('{n}', String(age)),
+              }),
+            ],
+          }),
+          h('div', {
+            key: 'meta',
+            className: 'dsh-pet-cfg__ageMeta',
+            children: [
+              h('span', { key: 'lo', children: t('agePuppy') }),
+              h('span', {
+                key: 'mid',
+                children: t('ageEffective').replace('{n}', String(shown)),
+              }),
+              h('span', { key: 'hi', children: t('ageAdult') }),
+            ],
+          }),
+        ],
+      }),
+      t('ageHint'),
+    );
+  };
+}
+

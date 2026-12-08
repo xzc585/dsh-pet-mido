@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { writeTextAtomicallySync } from '../atomic-file.ts';
 import { dirname } from 'node:path';
 import { CORNER_SET, isValidPetId, PET_DISPLAY_SET } from './constants.ts';
-import { isValidSizePercent } from '../../shared/pet-size.ts';
+import { isValidAgeYears, isValidSizePercent } from '../../shared/pet-size.ts';
 import type { ConfigPaths } from './constants.ts';
 import { fontValid, modelSelectionValid, physicsValid, topFieldValid } from './validate.ts';
 import { memoryCleanupValid, type MemoryCleanupConfig } from '../../shared/memory-cleanup.ts';
@@ -47,6 +47,9 @@ export function saveUserConfig(
     // 缺省表示不用百分比——这里不回填默认值，否则清空会变成「显式写回一个百分比」。
     const sizePercent = pp.sizePercent;
     if (sizePercent !== undefined && sizePercent !== null && !isValidSizePercent(sizePercent)) return null;
+    // 年龄（可选）：1–8 整数；缺省不回填，非法整包拒绝。
+    const ageYears = pp.ageYears;
+    if (ageYears !== undefined && ageYears !== null && !isValidAgeYears(ageYears)) return null;
     // 显示名：可重复不校验唯一；缺失/留空/非字符串 → 按该宠物 id 处理（兼容旧配置）并告警
     let name = typeof pp.name === 'string' ? pp.name.trim() : '';
     if (!name) {
@@ -91,6 +94,7 @@ export function saveUserConfig(
     };
     if (persona) pet.whisperPrompt = persona;
     if (sizePercent !== undefined && sizePercent !== null) pet.sizePercent = sizePercent;
+    if (ageYears !== undefined && ageYears !== null) pet.ageYears = ageYears;
     out.push(pet);
   }
   const ne = o.notificationsEnabled;

@@ -62,6 +62,13 @@ export const en: Record<Key, string> = {
   sizePercentLabel: 'Max screen width (%)',
   sizePercentHint:
     'How much of the screen width the pet may take: 100 = never wider than one screen (identical to px on wide windows); try 30–40 to make it clearly smaller on a phone without changing the desktop. Computed once on page load; refresh after resizing.',
+  ageLabel: 'Age / size',
+  ageHint:
+    'Drag to set age (1–8 years): younger looks like a puppy, older like a bigger dog. Display scale only — animations and the base size (px) above stay unchanged. Click Save to apply.',
+  ageValue: '{n} yr',
+  agePuppy: 'Puppy',
+  ageAdult: 'Big dog',
+  ageEffective: 'About {n} px on screen',
   nameLabel: 'Name',
   nameHint:
     'Shown on hover and added to AI personas ("your name is X"). Duplicates allowed; empty falls back to the pet id.',

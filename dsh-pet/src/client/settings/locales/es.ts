@@ -64,6 +64,13 @@ export const es: Record<Key, string> = {
   sizePercentLabel: 'Ancho de pantalla máx. (%)',
   sizePercentHint:
     'Cuánto del ancho de pantalla puede ocupar la mascota: 100 = nunca más ancha que una pantalla (igual que px en ventanas anchas); 30–40 la hace claramente más pequeña en el móvil sin cambiar el escritorio. Se calcula una vez al cargar; recarga tras redimensionar.',
+  ageLabel: 'Edad / tamaño',
+  ageHint:
+    'Arrastra para fijar la edad (1–8 años): más joven parece cachorro, más viejo un perro grande. Solo escala visual; las animaciones y el tamaño base (px) no cambian. Pulsa Guardar para aplicar.',
+  ageValue: '{n} años',
+  agePuppy: 'Cachorro',
+  ageAdult: 'Perro grande',
+  ageEffective: 'Unos {n} px en pantalla',
   nameLabel: 'Nombre',
   nameHint:
     'Se muestra al pasar el cursor y se añade a las personas de la IA ("tu nombre es X"). Se permiten duplicados; si se deja vacío, se usa el id de la mascota.',

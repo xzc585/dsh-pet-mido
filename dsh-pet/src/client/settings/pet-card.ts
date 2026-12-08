@@ -1,5 +1,5 @@
 /**
- * 选中宠物的配置卡：头像、名字 / 大小 / 显示位置、角落与偏移、四个功能开关、实例级人设。
+ * 选中宠物的配置卡：头像、名字 / 大小 / 年龄体型 / 显示位置、角落与偏移、四个功能开关、实例级人设。
  * 只编辑 main 条目的实例字段：条目级字段由成品配置回落，卡里不出现也不回写；文件宠物永不进这张卡。
  * 纯展示 + 回调，状态全在设置页外壳；`onChange` 的补丁形状即提交形状的预览。
  * 头像格与两组字段在 ./pet-card-parts，本文件只做编排。
@@ -9,7 +9,13 @@ import type { ChangeEvent, FunctionComponent } from 'react';
 import type { Pet } from '../../shared/types.ts';
 import type { SettingsRuntime } from './runtime.ts';
 import { INPUT_CLASS, makeUiKit } from './ui.ts';
-import { makePetAvatarCell, makePetIdentityFields, makePetPositionFields, type PetPatch } from './pet-card-parts.ts';
+import {
+  makePetAgeField,
+  makePetAvatarCell,
+  makePetIdentityFields,
+  makePetPositionFields,
+  type PetPatch,
+} from './pet-card-parts.ts';
 
 /** 宠物卡的全部输入。 */
 export interface PetCardProps {
@@ -48,6 +54,7 @@ export function makePetCard(rt: SettingsRuntime): FunctionComponent<PetCardProps
   const AvatarCell = makePetAvatarCell(rt);
   const IdentityFields = makePetIdentityFields(rt);
   const PositionFields = makePetPositionFields(rt);
+  const AgeField = makePetAgeField(rt);
 
   return function PetCard(props: PetCardProps) {
     const { pet, busy, msg } = props;
@@ -110,6 +117,7 @@ export function makePetCard(rt: SettingsRuntime): FunctionComponent<PetCardProps
           ],
         }),
 
+        h(AgeField, { pet, busy, onChange: props.onChange }),
         h(PositionFields, { pet, busy, onChange: props.onChange }),
 
         h('div', {

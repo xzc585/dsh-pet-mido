@@ -62,6 +62,13 @@ export const pt: Record<Key, string> = {
   sizePercentLabel: 'Largura máx. da tela (%)',
   sizePercentHint:
     'Quanto da largura da tela o pet pode ocupar: 100 = nunca mais largo que uma tela (igual ao px em janelas largas); 30–40 deixa bem menor no celular sem mudar o desktop. Calculado uma vez ao carregar; recarregue após redimensionar.',
+  ageLabel: 'Idade / tamanho',
+  ageHint:
+    'Arraste para definir a idade (1–8 anos): mais novo parece filhote, mais velho um cão maior. Só escala de exibição; animações e tamanho base (px) não mudam. Clique em Salvar.',
+  ageValue: '{n} anos',
+  agePuppy: 'Filhote',
+  ageAdult: 'Cão grande',
+  ageEffective: 'Cerca de {n} px na tela',
   nameLabel: 'Nome',
   nameHint:
     'Nome exibido ao passar o mouse e incluído na persona da IA ("seu nome é X"). Pode repetir; vazio usa o id do pet.',

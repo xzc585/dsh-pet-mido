@@ -60,6 +60,13 @@ export const zh = {
   sizePercentLabel: '屏幕宽度上限（%）',
   sizePercentHint:
     '桌宠最多占屏幕多宽：100 = 不超过一屏宽，窗口比宠物宽时与按 px 显示完全一致；填 30–40 可让手机竖屏明显变小，桌面观感不变。只在页面加载时计算一次，改窗口大小后刷新生效。',
+  ageLabel: '年龄 / 体型',
+  ageHint:
+    '拖动进度条改年龄（1–8 岁）：越小越像小狗，越大越像大狗。只改显示缩放，不换动画、也不改上面的基准大小（px）；改完点「保存」后即时生效。',
+  ageValue: '{n} 岁',
+  agePuppy: '小狗',
+  ageAdult: '大狗',
+  ageEffective: '显示约 {n} px',
   nameLabel: '名字',
   nameHint: '显示名：鼠标悬浮宠物时弹出，也会加进 AI 人设（你的名字是 X）。可重复，留空按宠物 id 处理。',
   personaLabel: '人设（可选）',

@@ -113,6 +113,13 @@ const SETTINGS_CSS = [
   '.dsh-pet-cfg__area{min-height:66px;resize:vertical;line-height:18px}',
   '.dsh-pet-cfg__count{font-size:11px;color:var(--dsw-alias-label-tertiary);text-align:right}',
 
+  // 年龄体型滑条：进度条 + 当前岁数 + 小狗/大狗提示。
+  '.dsh-pet-cfg__age{display:flex;flex-direction:column;gap:6px;min-width:0}',
+  '.dsh-pet-cfg__ageRow{display:flex;align-items:center;gap:10px}',
+  '.dsh-pet-cfg__range{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--dsw-alias-state-business-primary);cursor:pointer}',
+  '.dsh-pet-cfg__range:disabled{opacity:.5;cursor:default}',
+  '.dsh-pet-cfg__ageVal{flex:none;min-width:3.5em;text-align:right;font-size:13px;color:var(--dsw-alias-label-primary)}',
+  '.dsh-pet-cfg__ageMeta{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
   '.dsh-pet-cfg__toggle{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--dsw-alias-label-primary)}',
   '.dsh-pet-cfg__toggle>label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-width:0}',
   '.dsh-pet-cfg__toggle>label>span{overflow-wrap:anywhere}',

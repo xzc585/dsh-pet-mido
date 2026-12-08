@@ -6,6 +6,7 @@
  * @module dsh-pet/src/host/plugin/desktop/pets
  */
 import { flattenPetList, readAllConfig } from '../../config.ts';
+import { effectivePetSizePx } from '../../../shared/pet-size.ts';
 import type { ConfigPaths } from '../../config.ts';
 import type { DesktopHelperDeps } from './types.ts';
 
@@ -62,7 +63,11 @@ export function createDesktopPets(deps: DesktopPetsInput) {
     try {
       return effectivePetList()
         .filter((pet) => isDesktopVisible(pet.display))
-        .map((pet) => ({ id: String(pet.id), size: Number(pet.size) }));
+        .map((pet) => ({
+          id: String(pet.id),
+          // 桌面窗吃显示尺寸：基准 size × 年龄倍率，不回写配置里的 size。
+          size: effectivePetSizePx(Number(pet.size), pet.ageYears),
+        }));
     } catch {
       return [];
     }

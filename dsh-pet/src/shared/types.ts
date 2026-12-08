@@ -94,6 +94,9 @@ export interface Pet {
    *  100 ≈ 不限制（宽窗口下与按 px 显示一致）；填 150 人物会宽于屏幕，但画框仍被 `size` 夹住。
    *  小于 1 或非数字回落到 20。只作用于浏览器半侧——桌面透明窗始终用 `size`。 */
   sizePercent?: number;
+  /** 年龄（岁，1–8，默认 3）：只影响显示体型倍率，不改写 size，也不换动画素材。
+   *  1→0.55、3→1.0、8→1.25，两段线性；缺省或非法按 3。 */
+  ageYears?: number;
   /** 是否启用余额功能：true = 触发余额动画并显示余额气泡，false = 该宠物完全禁用余额。缺失即配置错误 */
   balanceEnabled: boolean;
   /** 是否启用碎碎念：true = 按 eventsRefreshSec.whisper 周期生成一句话并播碎碎念动画，false = 禁用。

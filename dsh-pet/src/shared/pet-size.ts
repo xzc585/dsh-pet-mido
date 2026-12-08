@@ -41,3 +41,62 @@ export function resolvePetSizePx(sizePx: number, sizePercent: number | undefined
   const bodyWidthPx = (viewportWidthPx * percent) / 100;
   return Math.min(sizePx, bodyWidthPx / BODY_WIDTH_RATIO);
 }
+
+
+/** 年龄（岁）下限：小于它或未写时按默认处理。 */
+export const AGE_YEARS_MIN = 1;
+
+/** 年龄（岁）上限。 */
+export const AGE_YEARS_MAX = 8;
+
+/** 缺省年龄：对应体型倍率 1.0（与现有 pets[].size 观感一致）。 */
+export const AGE_YEARS_DEFAULT = 3;
+
+/**
+ * 年龄是否可用：必须是 1–8 的整数。
+ *
+ * @param value - 配置里的原始值，可能未定义。
+ * @returns 可用时 true 并把类型收窄为 number。
+ */
+export function isValidAgeYears(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= AGE_YEARS_MIN && value <= AGE_YEARS_MAX;
+}
+
+/**
+ * 取本次渲染使用的年龄：合法整数直接用；否则回落到 {@link AGE_YEARS_DEFAULT}。
+ *
+ * @param value - 配置里的原始值。
+ * @returns 1–8 的整数年龄。
+ */
+export function normalizeAgeYears(value: unknown): number {
+  return isValidAgeYears(value) ? value : AGE_YEARS_DEFAULT;
+}
+
+/**
+ * 年龄 → 体型倍率：1→0.55、3→1.0、8→1.25，两段线性插值。
+ *
+ * 只改显示缩放，不改 pets[].size 存盘值，也不换动画素材。
+ *
+ * @param ageYears - 年龄（岁）；非法时按默认 3 岁处理。
+ * @returns 乘在画框基准宽度上的倍率。
+ */
+export function ageSizeFactor(ageYears: unknown): number {
+  const age = normalizeAgeYears(ageYears);
+  if (age <= 3) {
+    // 1 → 0.55，3 → 1.0
+    return 0.55 + ((age - 1) / 2) * 0.45;
+  }
+  // 3 → 1.0，8 → 1.25
+  return 1.0 + ((age - 3) / 5) * 0.25;
+}
+
+/**
+ * 基准画框宽 × 年龄体型倍率（尚未套屏幕百分比上限）。
+ *
+ * @param baseSizePx - 配置里的 pets[].size（基准，不因年龄改写）。
+ * @param ageYears - 可选年龄；缺省按 {@link AGE_YEARS_DEFAULT}。
+ * @returns 应用体型倍率后的画框宽（px）。
+ */
+export function effectivePetSizePx(baseSizePx: number, ageYears?: unknown): number {
+  return baseSizePx * ageSizeFactor(ageYears);
+}

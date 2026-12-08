@@ -63,6 +63,13 @@ export const fr: Record<Key, string> = {
   sizePercentLabel: 'Largeur d’écran max (%)',
   sizePercentHint:
     'Part de la largeur d’écran que le pet peut occuper : 100 = jamais plus large qu’un écran (identique au px sur une fenêtre large) ; 30–40 le rend nettement plus petit sur téléphone sans changer le bureau. Calculé une fois au chargement ; rechargez après redimensionnement.',
+  ageLabel: 'Âge / taille',
+  ageHint:
+    'Faites glisser pour régler l’âge (1–8 ans) : plus jeune = chiot, plus âgé = plus grand. Échelle d’affichage seulement ; animations et taille de base (px) inchangées. Cliquez sur Enregistrer.',
+  ageValue: '{n} ans',
+  agePuppy: 'Chiot',
+  ageAdult: 'Grand chien',
+  ageEffective: 'Environ {n} px à l’écran',
   nameLabel: 'Nom',
   nameHint:
     "Affiché au survol du compagnon et ajouté aux personas de l'IA (« votre nom est X »). Les doublons sont permis ; laissé vide, l'identifiant du compagnon est utilisé.",
